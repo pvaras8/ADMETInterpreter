@@ -1,23 +1,96 @@
 """Durable per-run cache and row results, serialized by an advisory run lock."""
+import errno
 import fcntl
+import hashlib
 import json
+import os
 import sqlite3
+import stat
 from contextlib import contextmanager
+from pathlib import Path
 
 from .common import canonical_json
 
+LOCK_ROOT_ENV = "ADMET_INTERPRETER_LOCK_ROOT"
+DEFAULT_LOCK_ROOT = "/tmp"
+
+
+def _lock_name(resource):
+    resource = Path(resource)
+    # Resolve directory aliases, but do not follow a legacy lock-file symlink.
+    identity = resource.parent.resolve() / resource.name
+    return hashlib.sha256(os.fsencode(identity)).hexdigest() + ".lock"
+
 
 @contextmanager
-def run_lock(path):
-    with path.open("a+") as handle:
+def _private_lock_directory(lock_root):
+    root = Path(lock_root if lock_root is not None else os.environ.get(LOCK_ROOT_ENV, DEFAULT_LOCK_ROOT))
+    if not root.is_absolute():
+        raise ValueError(f"{LOCK_ROOT_ENV} must be an absolute path to a local filesystem")
+    root = root.resolve(strict=True)
+    uid = os.geteuid()
+    directory_name = f"admet-interpreter-locks-{uid}"
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    root_fd = os.open(root, directory_flags)
+    try:
+        info = os.fstat(root_fd)
+        # Shared writable roots such as /tmp must protect their entries with
+        # the sticky bit. A private, user-owned root is also supported.
+        if info.st_uid not in (0, uid) or (
+            info.st_mode & 0o022 and not info.st_mode & stat.S_ISVTX
+        ):
+            raise PermissionError(f"Insecure lock root: {root}")
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise RuntimeError("Run is already active") from None
+            os.mkdir(directory_name, mode=0o700, dir_fd=root_fd)
+        except FileExistsError:
+            pass
+        directory_fd = os.open(directory_name, directory_flags, dir_fd=root_fd)
         try:
+            info = os.fstat(directory_fd)
+            if info.st_uid != uid or stat.S_IMODE(info.st_mode) != 0o700:
+                raise PermissionError(f"Lock directory must be owned by UID {uid} with mode 0700: {root / directory_name}")
+            yield directory_fd, root / directory_name
+        finally:
+            os.close(directory_fd)
+    finally:
+        os.close(root_fd)
+
+
+@contextmanager
+def run_lock(path, *, lock_root=None):
+    """Lock a stable resource identity using node-local storage.
+
+    The logical path still identifies the run or pilot output root. No lock
+    file is opened on that filesystem. All cooperating processes on the
+    same node and UID must use the same local lock root.
+    """
+    filename = _lock_name(path)
+    with _private_lock_directory(lock_root) as (directory_fd, directory):
+        flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
+        fd = os.open(filename, flags, 0o600, dir_fd=directory_fd)
+        try:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
+                    or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600):
+                raise PermissionError(f"Insecure lock file: {directory / filename}")
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as exc:
+                if exc.errno in (errno.EAGAIN, errno.EACCES, errno.EWOULDBLOCK):
+                    raise RuntimeError(f"Run is already active: {path}") from None
+                if exc.errno == errno.ENOLCK:
+                    raise OSError(
+                        errno.ENOLCK,
+                        f"Local filesystem cannot provide flock; set {LOCK_ROOT_ENV} "
+                        "to a shared-by-this-user, node-local lock root (e.g. /tmp)",
+                        str(directory / filename),
+                    ) from exc
+                raise
             yield
         finally:
-            fcntl.flock(handle, fcntl.LOCK_UN)
+            # Closing the descriptor releases flock. Keep the inode in place
+            # so that another process cannot acquire a different lock file.
+            os.close(fd)
 
 
 class State:
