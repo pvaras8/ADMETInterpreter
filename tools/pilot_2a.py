@@ -20,7 +20,8 @@ from admet_interpreter.catalog import load_catalog, resource, validate_schema
 from admet_interpreter.common import digest, fingerprint, read_csv, write_json
 from admet_interpreter.config import load_yaml
 from admet_interpreter.ingestion import resolve_columns
-from admet_interpreter.llm import LlamaServerClient, NoRedirect, PROMPT_VERSION, SYSTEM_PROMPT, request_with_retries
+from admet_interpreter.llm import (LlamaServerClient, NoRedirect, response_contract, interpretation_version,
+                                   reasoning_record, request_with_retries)
 from admet_interpreter.quality import assess_endpoint, coverage
 from admet_interpreter.state import run_lock
 
@@ -36,6 +37,20 @@ PILOT_ADDENDUM = (
 )
 
 
+INTEGRATED_PILOT_ADDENDUM = (
+    "Read endpoint rows using endpoint_columns. The zero-based definition_index selects a row in definitions, "
+    "whose fields are definition_columns. Use the original values and endpoint-specific quality notes. "
+    "Only cite numerals in structured citations, not in observation or recommendation text."
+)
+
+
+def pilot_contract(cfg):
+    version = interpretation_version(cfg["inference"])
+    prompt_version, prompt, schema = response_contract(version)
+    addendum = INTEGRATED_PILOT_ADDENDUM if version == 2 else PILOT_ADDENDUM
+    return prompt_version, prompt, schema, addendum
+
+
 def pilot_code_hash():
     module = Path(__file__).parent
     import admet_interpreter.llm as llm_module
@@ -49,8 +64,12 @@ def settings(path, csv_override=None, root_override=None):
     if cfg["schema_version"] != 1 or not cfg["pilot_id"].replace("_", "").replace("-", "").isalnum():
         raise ValueError("Invalid pilot identity")
     rows = cfg["case_rows"]
-    if not 5 <= len(rows) <= 10 or len(set(rows)) != len(rows) or any(type(i) is not int or i < 1 for i in rows):
-        raise ValueError("Choose 5–10 distinct positive data record numbers")
+    version = interpretation_version(cfg["inference"])
+    minimum = 2 if version == 2 else 5
+    if not minimum <= len(rows) <= 10 or len(set(rows)) != len(rows) or any(type(i) is not int or i < 1 for i in rows):
+        raise ValueError(f"Choose {minimum}–10 distinct positive data record numbers")
+    if version == 2 and cfg["missing_control_rows"]:
+        raise ValueError("Integrated interpretation requires prediction data; keep missing controls in the legacy pilot")
     if not set(cfg["missing_control_rows"]) <= set(rows):
         raise ValueError("Missing controls must belong to selected rows")
     server = cfg["server"]
@@ -69,6 +88,11 @@ def settings(path, csv_override=None, root_override=None):
             raise ValueError(f"Invalid server setting: {key}")
     if not 1024 <= server["port"] <= 65535 or not 0 <= server["max_idle_vram_mib"]:
         raise ValueError("Invalid port or idle-memory guard")
+    margin = inference.get("context_margin_tokens", 0)
+    if type(margin) is not int or margin < 0 or inference["max_tokens"] + margin >= server["context_size"]:
+        raise ValueError("Invalid context safety margin")
+    if version == 2 and margin <= 0:
+        raise ValueError("Integrated pilot requires a positive context safety margin")
     if set(cfg["models"]) != {"deepseek", "qwen3"}:
         raise ValueError("Both model definitions required")
     cfg["profile"] = load_yaml(path.parent / cfg["profile"])
@@ -133,12 +157,13 @@ def prepare(cfg):
         writer.writeheader()
         for index, row in zip(cfg["case_rows"], selected, strict=True):
             writer.writerow({"pilot_source_record": index, **row})
+    prompt_version, prompt, schema, addendum = pilot_contract(cfg)
     write_json(directory / "pilot_manifest.json", {
         "config_hash": common_hash(cfg), "input_sha256": actual_hash, "source": str(source),
         "catalog_hash": catalog_hash, "packet_hash": digest(directory / "packets.json"),
         "selected_csv_hash": digest(directory / "selected.csv"), "rows": cfg["case_rows"],
-        "prompt_version": PROMPT_VERSION, "prompt_hash": fingerprint(SYSTEM_PROMPT + PILOT_ADDENDUM), "pilot_code_hash": pilot_code_hash(),
-        "schema_hash": fingerprint(resource("interpretation.schema.json")), "profile": cfg["profile"],
+        "prompt_version": prompt_version, "prompt_hash": fingerprint(prompt + addendum), "pilot_code_hash": pilot_code_hash(),
+        "schema_hash": fingerprint(resource(schema)), "profile": cfg["profile"],
         "effective_config": cfg,
     })
     return directory
@@ -147,11 +172,12 @@ def prepare(cfg):
 def frozen_packets(cfg):
     directory = pilot_dir(cfg)
     manifest = json.loads((directory / "pilot_manifest.json").read_text())
+    _, prompt, schema, addendum = pilot_contract(cfg)
     if (manifest["config_hash"] != common_hash(cfg) or manifest["packet_hash"] != digest(directory / "packets.json")
             or manifest["selected_csv_hash"] != digest(directory / "selected.csv")
-            or manifest["prompt_hash"] != fingerprint(SYSTEM_PROMPT + PILOT_ADDENDUM)
+            or manifest["prompt_hash"] != fingerprint(prompt + addendum)
             or manifest["pilot_code_hash"] != pilot_code_hash()
-            or manifest["schema_hash"] != fingerprint(resource("interpretation.schema.json"))
+            or manifest["schema_hash"] != fingerprint(resource(schema))
             or manifest["catalog_hash"] != load_catalog()[1]):
         raise ValueError("Frozen pilot inputs or implementation changed; use a new pilot ID")
     packets = json.loads((directory / "packets.json").read_text())
@@ -199,20 +225,31 @@ class RecordedTransport:
     def _check_context(self, payload):
         base = self.url.removesuffix("/v1/chat/completions")
         try:
-            rendered = json.loads(self._post(base + "/apply-template", {"messages": payload["messages"]}))
+            template_request = {"messages": payload["messages"]}
+            if "chat_template_kwargs" in payload:
+                template_request["chat_template_kwargs"] = payload["chat_template_kwargs"]
+            rendered = json.loads(self._post(base + "/apply-template", template_request))
             tokenized = json.loads(self._post(base + "/tokenize", {"content": rendered["prompt"], "add_special": True}))
-            count = len(tokenized["tokens"])
+            tokens = tokenized["tokens"]
+            if not isinstance(tokens, list) or not tokens:
+                raise ValueError("Server returned no valid token list")
+            count = len(tokens)
         except (HTTPError, KeyError, ValueError, OSError) as exc:
             write_json(self.directory / f"{self.row_id}.context.json", {"status": "unavailable", "reason": str(exc)[:300]})
+            if interpretation_version(self.inference) == 2:
+                raise ValueError("Cannot verify integrated-pilot context budget") from exc
             return
+        margin = self.inference.get("context_margin_tokens", 0)
+        remaining = self.context_size - count - self.inference["max_tokens"]
         write_json(self.directory / f"{self.row_id}.context.json", {"status": "estimated_from_server_template",
-            "prompt_tokens": count, "max_tokens": self.inference["max_tokens"], "context_size": self.context_size})
-        if count + self.inference["max_tokens"] > self.context_size:
-            raise ValueError("Rendered prompt plus output budget exceeds configured context")
+            "prompt_tokens": count, "max_tokens": self.inference["max_tokens"], "context_size": self.context_size,
+            "required_margin_tokens": margin, "remaining_tokens": remaining, "fits": remaining >= margin})
+        if remaining < margin:
+            raise ValueError("Rendered prompt plus output budget exceeds configured context or required margin")
 
     def __call__(self, payload):
         payload["cache_prompt"] = self.inference["cache_prompt"]
-        payload["messages"][0]["content"] += "\n" + PILOT_ADDENDUM
+        payload["messages"][0]["content"] += "\n" + (INTEGRATED_PILOT_ADDENDUM if interpretation_version(self.inference) == 2 else PILOT_ADDENDUM)
         write_json(self.directory / f"{self.row_id}.request.json", payload)
         self._check_context(payload)
         started = time.monotonic()
@@ -288,7 +325,25 @@ def run_model(cfg, model_id):
                 metrics["total_case_seconds"] = total_wall
                 report = {"row_id": packet["row_id"], "packet_hash": fingerprint(packet),
                           "metrics": metrics, **result}
+                if interpretation_version(cfg["inference"]) == 2:
+                    context_file = directory / f"{packet['row_id']}.context.json"
+                    context = json.loads(context_file.read_text()) if context_file.exists() else {"status": "not_checked"}
+                    actual = metrics["prompt_tokens"]
+                    if isinstance(actual, int):
+                        available = cfg["server"]["context_size"] - cfg["inference"]["max_tokens"] - actual
+                        context["actual_prompt_tokens"] = actual
+                        context["actual_remaining_tokens"] = available
+                        context["actual_fits_margin"] = available >= cfg["inference"]["context_margin_tokens"]
+                    report["context_budget"] = context
                 write_json(directory / f"{packet['row_id']}.evaluation.json", report)
+                if interpretation_version(cfg["inference"]) == 2:
+                    raw = result.get("response")
+                    if not raw and result.get("errors"):
+                        raw = result["errors"][-1].get("raw_response")
+                    reasoning = reasoning_record(raw) if isinstance(raw, dict) else reasoning_record({})
+                    write_json(directory / f"{packet['row_id']}.reasoning.json", reasoning)
+                    if result["status"] == "completed":
+                        write_json(directory / f"{packet['row_id']}.interpretation.json", result["result"])
                 reports.append({"row_id": packet["row_id"], "status": result["status"], **report["metrics"]})
             if reason:
                 raise RuntimeError("; ".join(reason))
@@ -358,6 +413,25 @@ def compare(cfg):
         row["request_hashes_excluding_model_alias"] = requests
         by_case.append(row)
     report = {"scope": "technical_pilot_only", "runs": runs, "summaries": summaries, "cases": by_case}
+    if interpretation_version(cfg["inference"]) == 2:
+        historical = root.parent / "alzheimer_2a_v1"
+        baseline = {}
+        for packet in packets:
+            for folder in (historical / "deepseek", historical):
+                path = folder / f"{packet['row_id']}.response.json"
+                if path.exists():
+                    raw = json.loads(path.read_text())
+                    request_path = folder / f"{packet['row_id']}.request.json"
+                    evaluation_path = folder / f"{packet['row_id']}.evaluation.json"
+                    old_request = json.loads(request_path.read_text()) if request_path.exists() else {}
+                    old_evaluation = json.loads(evaluation_path.read_text()) if evaluation_path.exists() else {}
+                    baseline[packet["row_id"]] = {"source": str(path), "sha256": digest(path),
+                        "original_max_tokens": old_request.get("max_tokens"),
+                        "status": old_evaluation.get("status"),
+                        **response_metrics({"response": raw}, old_evaluation.get("metrics", {}).get("wall_seconds"))}
+                    break
+        report["historical_deepseek"] = {"cases": baseline,
+            "note": "Historical comparison changes both prompt and generation budget; not a controlled attribution of effects."}
     write_json(root / "comparison.json", report)
     review = root / "manual_review.csv"
     if not review.exists():

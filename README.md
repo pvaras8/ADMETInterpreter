@@ -28,6 +28,18 @@ El ejemplo usa rutas relativas al YAML y el CSV FDA del repositorio admet_ai_cus
 - `manifest.json` con configuración efectiva, hashes, versiones, catálogo, mapeo de columnas, distribución alternativa y auditoría de poblaciones.
 - `summary.json`, `run.log`, `state.sqlite` y caché compartida local de respuestas validadas cuando el LLM está habilitado.
 
+### Bloqueos locales en HPC
+
+Los bloqueos de ejecución del pipeline y del supervisor piloto usan `fcntl.flock` en almacenamiento local del nodo. Por defecto se crean en `/tmp/admet-interpreter-locks-<UID>/` (directorio privado 0700; archivos 0600). Para elegir otro directorio base local existente:
+
+```bash
+export ADMET_INTERPRETER_LOCK_ROOT=/tmp
+```
+
+La clave es el SHA256 de la ruta lógica del recurso: el directorio del run y `.lock` para el pipeline, o el directorio de pilotos y `.llama_pilot.lock` para el supervisor. Se resuelven alias de ruta; los archivos de bloqueo locales permanecen tras liberar el descriptor para evitar que otro proceso abra un inode diferente. Dos procesos del mismo UID, nodo, directorio base y recurso se excluyen mutuamente. La coordinación entre nodos distintos o versiones que todavía bloquean en LUSTRE requiere un mecanismo compartido; usar la versión actualizada y el mismo directorio base para todas las ejecuciones en mirmidon. Un fallo de flock cancela la ejecución.
+
+La ubicación de CSV, resultados, logs, bases SQLite y cachés de inferencia se mantiene. SQLite conserva su mecanismo transaccional interno, que puede utilizar bloqueos del propio archivo de base de datos. No se ha modificado ni desactivado; su compatibilidad específica con LUSTRE en el pipeline general sigue dependiendo de la instalación. El piloto de fase 2A no utiliza SQLite. El cambio de implementación puede requerir un run nuevo para los manifiestos del pipeline general creados con una versión anterior, por la comprobación estricta de procedencia.
+
 La cobertura es `n endpoints válidos / n endpoints esperados`. El denominador por defecto es 52 y se fija antes de evaluar las moléculas; puede configurarse una lista explícita común mediante coverage.expected_endpoints. Se informa también la fracción desconocida, la cobertura de parejas valor/percentil, extremos observados y notas de fiabilidad. Estos campos describen disponibilidad de información, no una probabilidad de éxito, intervalo estadístico ni utilidad farmacológica. Un valor inválido se conserva y no se sustituye por cero.
 
 ### Variantes de entrada
@@ -94,3 +106,7 @@ Para DeepSeek cambiar la identidad del modelo y family. Ajustar structured_outpu
 ## Fase 2A: piloto local en Lovelace
 
 Consultar [protocolo manual de mirmidon](docs/fase2a_lovelace.md) y [auditoría dinámica independiente](docs/protocolo_auditoria_dinamica.md). La configuración `configs/pilots/lovelace_2a.yaml` contiene rutas, selección de GPU y parámetros comunes de los nueve casos. La herramienta `python -m tools.pilot_2a` usa el cliente del proyecto y sólo inicia servidores mediante la acción manual run; prepare, compare y las pruebas locales no lanzan modelos.
+
+## Piloto integrado V2 (2265 y 1404)
+
+[Revisión histórica, contrato integrado y comandos manuales](docs/fase2a_piloto_integrado_v2.md). Selecciona la configuración `configs/pilots/lovelace_2a_v2.yaml`, conserva los resultados V1 y aplica verificación obligatoria del margen de contexto y citas estructuradas a las dos moléculas.

@@ -65,6 +65,7 @@ cd /LUSTRE/users/pvaras/ADMETInterpreter
 mamba activate admet_llm
 export PYTHONPATH="$PWD/src"
 export PYTHONDONTWRITEBYTECODE=1
+export ADMET_INTERPRETER_LOCK_ROOT=/tmp
 umask 077
 python -c 'import yaml, jsonschema, admet_interpreter; print("Dependencias disponibles")'
 hostname
@@ -97,6 +98,12 @@ sha256sum runs/phase2a/alzheimer_2a_v1/selected.csv
 ```
 
 En este caso saltar prepare y continuar con preflight. El bundle local fue creado con GPU 0 y 1 como selección provisional. Si esas GPU no están asignadas y libres, no arrancar con ese bundle: elegir otras en el YAML, utilizar un pilot_id nuevo y preparar nuevamente con la misma fuente, en local y transferir el bundle correspondiente o directamente en mirmidon. El hash común garantiza que ambos modelos usan la selección/configuración acordada. El paquete sólo contiene nueve registros y no se ha transferido a ningún servicio.
+
+### Corrección de ENOLCK en LUSTRE
+
+El fallo `OSError: [Errno 37] No locks available` se produce al adquirir el bloqueo en LUSTRE, antes de crear la carpeta de ejecución del modelo o iniciar llama-server. El código actualizado usa `/tmp/admet-interpreter-locks-<UID>/` para el bloqueo, con permisos privados y clave estable basada en la ruta lógica de `.llama_pilot.lock`. El valor por defecto es `/tmp` y se puede declarar explícitamente mediante la variable de entorno indicada arriba. En mirmidon esta ubicación XFS ha sido verificada por el usuario.
+
+Si prepare ya terminó, actualizar `src/admet_interpreter/state.py` en el checkout remoto y repetir únicamente el comando run correspondiente. No se necesita regenerar packets.json, selected.csv ni pilot_manifest.json: el código del piloto, configuración congelada y los hashes de entrada permanecen iguales. Si el primer intento se detuvo exactamente en flock, no llegó a crear el subdirectorio deepseek. La antigua entrada `.llama_pilot.lock` en LUSTRE, si existe, no se usa ni necesita eliminarse. Todas las ejecuciones concurrentes deben usar el código actualizado y el mismo directorio base local en ese nodo. Los datos y artefactos siguen en LUSTRE.
 
 ### DeepSeek
 
