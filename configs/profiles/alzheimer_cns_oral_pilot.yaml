@@ -1,0 +1,22 @@
+schema_version: 1
+id: alzheimer_oral_chronic_cns_pilot_v1
+target:
+  name: null
+  pdb: null
+  chain: null
+indication: Alzheimer disease (hypothetical investigational small molecule)
+site_of_action: Central nervous system
+compartment: CNS
+bbb_requirement: required
+route: oral
+regimen: chronic
+pharmacokinetics:
+  exposure_goal: Sustained adequate unbound CNS exposure over the intended dosing interval
+  half_life_window_hours: null
+  clearance_goal: null
+  unbound_exposure_goal: null
+restrictions:
+  - Discuss oral exposure, CNS penetration and chronic safety in context.
+  - No molecular target, dose, formulation, therapeutic exposure or comedication has been specified.
+  - No pharmacological weights, decision thresholds or ranking.
+concomitant_medications: []

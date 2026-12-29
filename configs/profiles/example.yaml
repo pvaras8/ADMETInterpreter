@@ -1,0 +1,15 @@
+schema_version: 1
+id: example_unresolved
+target:
+  name: null
+  pdb: null
+  chain: null
+indication: null
+site_of_action: null
+compartment: unknown
+bbb_requirement: unknown
+route: null
+regimen: null
+pharmacokinetics: {}
+restrictions: []
+concomitant_medications: []

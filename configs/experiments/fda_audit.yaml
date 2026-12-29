@@ -1,0 +1,21 @@
+schema_version: 1
+run_id: fda_audit_example
+input:
+  csv: ../../../admet_ai_custom/results/FDA_predictions_admet_only.csv
+  smiles_column: SMILES
+output:
+  root: ../../runs
+profile: ../profiles/example.yaml
+references:
+  - id: drugbank_valid_predictions
+    csv: ../../../admet_ai_custom/admet_ai/resources/data/drugbank_approved.csv
+    description: Diagnostic conditional distribution of physically valid predictions
+    exclude_invalid: true
+populations:
+  - id: drugbank
+    csv: ../../../admet_ai_custom/admet_ai/resources/data/drugbank_approved.csv
+    smiles_column: smiles
+overlap:
+  identity: exact
+llm:
+  enabled: false

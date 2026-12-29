@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pdb": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chain": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "indication": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "site_of_action": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "compartment": {
+      "enum": [
+        "CNS",
+        "peripheral",
+        "mixed",
+        "local",
+        "unknown"
+      ]
+    },
+    "bbb_requirement": {
+      "enum": [
+        "required",
+        "avoided",
+        "indifferent",
+        "unknown"
+      ]
+    },
+    "route": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "regimen": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pharmacokinetics": {
+      "type": "object"
+    },
+    "restrictions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "concomitant_medications": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "target",
+    "indication",
+    "site_of_action",
+    "compartment",
+    "bbb_requirement",
+    "route",
+    "regimen"
+  ],
+  "additionalProperties": false
+}

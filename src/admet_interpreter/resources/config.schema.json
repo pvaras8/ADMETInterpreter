@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "csv": {
+          "type": "string",
+          "minLength": 1
+        },
+        "smiles_column": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id_column": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "column_map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "percentile": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "units": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "provenance_file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "validate_smiles": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "csv"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "root"
+      ],
+      "additionalProperties": false
+    },
+    "catalog": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "profile": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pdb": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "chain": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "indication": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "site_of_action": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "compartment": {
+              "enum": [
+                "CNS",
+                "peripheral",
+                "mixed",
+                "local",
+                "unknown"
+              ]
+            },
+            "bbb_requirement": {
+              "enum": [
+                "required",
+                "avoided",
+                "indifferent",
+                "unknown"
+              ]
+            },
+            "route": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "regimen": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pharmacokinetics": {
+              "type": "object"
+            },
+            "restrictions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "concomitant_medications": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "schema_version",
+            "id",
+            "target",
+            "indication",
+            "site_of_action",
+            "compartment",
+            "bbb_requirement",
+            "route",
+            "regimen"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "csv": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exclude_invalid": {
+            "type": "boolean"
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            }
+          },
+          "column_map": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "percentile": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "units": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "csv",
+          "exclude_invalid"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "expected_endpoints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "llm": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "base_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "family": {
+          "enum": [
+            "deepseek",
+            "qwen3"
+          ]
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_molecules": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timeout_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "structured_output": {
+          "enum": [
+            "json_schema",
+            "json_object",
+            "prompt"
+          ]
+        },
+        "enable_thinking": {
+          "type": "boolean"
+        },
+        "use_cache": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "base_url",
+              "model_id",
+              "model_revision",
+              "family",
+              "max_tokens",
+              "max_molecules"
+            ]
+          }
+        }
+      ]
+    },
+    "populations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "csv": {
+            "type": "string",
+            "minLength": 1
+          },
+          "smiles_column": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "csv"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "overlap": {
+      "type": "object",
+      "properties": {
+        "identity": {
+          "enum": [
+            "exact",
+            "canonical",
+            "parent",
+            "scaffold"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "input",
+    "output"
+  ],
+  "additionalProperties": false
+}

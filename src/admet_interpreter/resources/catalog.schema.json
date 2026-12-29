@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "catalog_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object"
+    },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "descriptor",
+              "classification",
+              "regression"
+            ]
+          },
+          "units": {
+            "type": "string",
+            "minLength": 1
+          },
+          "species": {
+            "type": "string",
+            "minLength": 1
+          },
+          "physical_bounds": {
+            "type": "object",
+            "properties": {
+              "minimum": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "maximum": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "integer": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "minimum",
+              "maximum",
+              "integer"
+            ],
+            "additionalProperties": false
+          },
+          "interpretation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dataset_size": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "scale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "training_observed_range": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          },
+          "quality_notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "kind",
+          "units",
+          "species",
+          "physical_bounds",
+          "interpretation",
+          "source_url",
+          "dataset_size",
+          "metrics",
+          "scale",
+          "training_observed_range",
+          "quality_notes"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 52,
+      "maxItems": 52
+    }
+  },
+  "required": [
+    "schema_version",
+    "catalog_version",
+    "source",
+    "endpoints"
+  ],
+  "additionalProperties": false
+}

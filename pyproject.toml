@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "admet-interpreter"
+version = "0.1.0"
+description = "Auditable infrastructure for interpretation of existing molecular ADMET predictions"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6", "jsonschema>=4.18"]
+
+[project.optional-dependencies]
+chemistry = ["rdkit"]
+test = ["pytest>=7"]
+
+[project.scripts]
+admet-interpreter = "admet_interpreter.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+admet_interpreter = ["resources/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

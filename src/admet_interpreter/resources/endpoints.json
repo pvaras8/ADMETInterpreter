@@ -1,0 +1,1214 @@
+{
+  "schema_version": 1,
+  "catalog_version": "1.0.0",
+  "source": {
+    "repository": "admet_ai_custom",
+    "commit": "65b7352",
+    "file": "admet_ai/resources/data/admet.csv",
+    "sha256": "32d46092deab7a553e319bdecaaed5e7dc2300c992d74d0a68c13c37f4af9d2d",
+    "audit": "docs/auditoria_cientifica.md"
+  },
+  "endpoints": [
+    {
+      "id": "molecular_weight",
+      "name": "Molecular Weight",
+      "category": "Physicochemical",
+      "kind": "descriptor",
+      "units": "Dalton",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Ventana según modalidad y vía; relacionado con permeabilidad.",
+      "source_url": "https://www.rdkit.org/docs/source/rdkit.Chem.Descriptors.html#rdkit.Chem.Descriptors.MolWt",
+      "dataset_size": null,
+      "metrics": {},
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "logP",
+      "name": "LogP",
+      "category": "Physicochemical",
+      "kind": "descriptor",
+      "units": "log-ratio",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": null,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Ventana; reparto octanol/agua RDKit, no logD a pH fisiológico.",
+      "source_url": "https://www.rdkit.org/docs/source/rdkit.Chem.Crippen.html#rdkit.Chem.Crippen.MolLogP",
+      "dataset_size": null,
+      "metrics": {},
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "hydrogen_bond_acceptors",
+      "name": "Hydrogen Bond Acceptors",
+      "category": "Physicochemical",
+      "kind": "descriptor",
+      "units": "#",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": true
+      },
+      "interpretation": "Contexto de permeabilidad y polaridad; recuento.",
+      "source_url": "https://www.rdkit.org/docs/source/rdkit.Chem.rdMolDescriptors.html#rdkit.Chem.rdMolDescriptors.CalcNumHBA",
+      "dataset_size": null,
+      "metrics": {},
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "hydrogen_bond_donors",
+      "name": "Hydrogen Bond Donors",
+      "category": "Physicochemical",
+      "kind": "descriptor",
+      "units": "#",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": true
+      },
+      "interpretation": "Contexto de permeabilidad y polaridad; recuento.",
+      "source_url": "https://www.rdkit.org/docs/source/rdkit.Chem.rdMolDescriptors.html#rdkit.Chem.rdMolDescriptors.CalcNumHBD",
+      "dataset_size": null,
+      "metrics": {},
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "Lipinski",
+      "name": "Lipinski Rule of 5",
+      "category": "Physicochemical",
+      "kind": "descriptor",
+      "units": "# of 4",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 4.0,
+        "integer": true
+      },
+      "interpretation": "Número de reglas cumplidas (0–4); criterio compuesto auxiliar.",
+      "source_url": "https://en.wikipedia.org/wiki/Lipinski%27s_rule_of_five#Components_of_the_rule",
+      "dataset_size": null,
+      "metrics": {},
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "QED",
+      "name": "Quantitative Estimate of Druglikeness (QED)",
+      "category": "Physicochemical",
+      "kind": "descriptor",
+      "units": "-",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Índice compuesto de semejanza a fármacos; auxiliar, solapa descriptores.",
+      "source_url": "https://www.rdkit.org/docs/source/rdkit.Chem.QED.html#rdkit.Chem.QED.qed",
+      "dataset_size": null,
+      "metrics": {},
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "stereo_centers",
+      "name": "Stereo Centers",
+      "category": "Physicochemical",
+      "kind": "descriptor",
+      "units": "#",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": true
+      },
+      "interpretation": "Complejidad estereoquímica; descriptivo sin dirección universal.",
+      "source_url": "https://www.rdkit.org/docs/source/rdkit.Chem.rdMolDescriptors.html#rdkit.Chem.rdMolDescriptors.CalcNumAtomStereoCenters",
+      "dataset_size": null,
+      "metrics": {},
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "tpsa",
+      "name": "Topological Polar Surface Area (TPSA)",
+      "category": "Physicochemical",
+      "kind": "descriptor",
+      "units": "Å^2",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Ventana de polaridad según vía y SNC.",
+      "source_url": "https://www.rdkit.org/docs/source/rdkit.Chem.rdMolDescriptors.html#rdkit.Chem.rdMolDescriptors.CalcTPSA",
+      "dataset_size": null,
+      "metrics": {},
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "PAINS_alert",
+      "name": "PAINS Alert",
+      "category": "Physicochemical",
+      "kind": "descriptor",
+      "units": "#",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": true
+      },
+      "interpretation": "Recuento de patrones de interferencia; revisar ensayo y estructura.",
+      "source_url": "https://www.rdkit.org/docs/GettingStartedInPython.html#filtering-unwanted-substructures",
+      "dataset_size": null,
+      "metrics": {},
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "BRENK_alert",
+      "name": "BRENK Alert",
+      "category": "Physicochemical",
+      "kind": "descriptor",
+      "units": "#",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": true
+      },
+      "interpretation": "Recuento de alertas estructurales; revisión contextual.",
+      "source_url": "https://www.rdkit.org/docs/GettingStartedInPython.html#filtering-unwanted-substructures",
+      "dataset_size": null,
+      "metrics": {},
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "NIH_alert",
+      "name": "NIH Alert",
+      "category": "Physicochemical",
+      "kind": "descriptor",
+      "units": "#",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": true
+      },
+      "interpretation": "Recuento de patrones NIH; revisión contextual.",
+      "source_url": "https://www.rdkit.org/docs/GettingStartedInPython.html#filtering-unwanted-substructures",
+      "dataset_size": null,
+      "metrics": {},
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "HIA_Hou",
+      "name": "Human Intestinal Absorption",
+      "category": "Absorption",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase absorción intestinal positiva; favorece exposición oral.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#hia-human-intestinal-absorption-hou-et-al",
+      "dataset_size": 578,
+      "metrics": {
+        "AUPRC": 0.9994842348250168,
+        "AUROC": 0.9940232101885412
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "Bioavailability_Ma",
+      "name": "Oral Bioavailability",
+      "category": "Absorption",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase biodisponibilidad oral positiva; no porcentaje de F.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#bioavailability-ma-et-al",
+      "dataset_size": 640,
+      "metrics": {
+        "AUPRC": 0.8699950216268804,
+        "AUROC": 0.7163512034578641
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "Solubility_AqSolDB",
+      "name": "Aqueous Solubility",
+      "category": "Absorption",
+      "kind": "regression",
+      "units": "log(mol/L)",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": null,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Mayor logS indica más solubilidad; depende de pH, dosis y formulación.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#solubility-aqsoldb",
+      "dataset_size": 9980,
+      "metrics": {
+        "R^2": 0.8166316273439673,
+        "MAE": 0.6921369647155847
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "Lipophilicity_AstraZeneca",
+      "name": "Lipophilicity",
+      "category": "Absorption",
+      "kind": "regression",
+      "units": "log-ratio",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": null,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Ventana lipofilia; comprobar definición y pH del ensayo antes de equiparar logP.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#lipophilicity-astrazeneca",
+      "dataset_size": 4200,
+      "metrics": {
+        "R^2": 0.7711741108080836,
+        "MAE": 0.4069769084746869
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": [
+        "Exact dataset scale or label definition requires further verification before quantitative interpretation."
+      ]
+    },
+    {
+      "id": "HydrationFreeEnergy_FreeSolv",
+      "name": "Hydration Free Energy",
+      "category": "Absorption",
+      "kind": "regression",
+      "units": "kcal/mol",
+      "species": "-",
+      "physical_bounds": {
+        "minimum": null,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Más negativo favorece hidratación; no implica automáticamente mayor solubilidad.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#hydration-free-energy-freesolv",
+      "dataset_size": 642,
+      "metrics": {
+        "R^2": 0.8876539579865786,
+        "MAE": 0.7826281766672228
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "Caco2_Wang",
+      "name": "Cell Effective Permeability",
+      "category": "Absorption",
+      "kind": "regression",
+      "units": "log(10^-6 cm/s)",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": null,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Mayor valor indica mayor permeabilidad; unidad del metadato requiere verificación frente a la escala del conjunto.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#caco-2-cell-effective-permeability-wang-et-al",
+      "dataset_size": 906,
+      "metrics": {
+        "R^2": 0.7065060857230016,
+        "MAE": 0.3114522384781544
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": [
+        "Exact dataset scale or label definition requires further verification before quantitative interpretation."
+      ]
+    },
+    {
+      "id": "PAMPA_NCATS",
+      "name": "PAMPA Permeability",
+      "category": "Absorption",
+      "kind": "classification",
+      "units": "-",
+      "species": "artificial membrane",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase permeabilidad pasiva positiva; no mide transporte activo.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#pampa-permeability-ncats",
+      "dataset_size": 2034,
+      "metrics": {
+        "AUPRC": 0.9549333833403232,
+        "AUROC": 0.7863669156852404
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "Pgp_Broccatelli",
+      "name": "P-glycoprotein Inhibition",
+      "category": "Absorption",
+      "kind": "classification",
+      "units": "-",
+      "species": "human pgp / mouse cells",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase inhibición P-gp; posible DDI; no predice sustrato ni eflujo.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#pgp-p-glycoprotein-inhibition-broccatelli-et-al",
+      "dataset_size": 1212,
+      "metrics": {
+        "AUPRC": 0.9580859888617924,
+        "AUROC": 0.9474505385046356
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "BBB_Martins",
+      "name": "Blood-Brain Barrier Penetration",
+      "category": "Distribution",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase penetración BBB; dirección depende de localización terapéutica; no Kp,uu.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#bbb-blood-brain-barrier-martins-et-al",
+      "dataset_size": 1975,
+      "metrics": {
+        "AUPRC": 0.9589556717958928,
+        "AUROC": 0.9003816994239712
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "PPBR_AZ",
+      "name": "Plasma Protein Binding Rate",
+      "category": "Distribution",
+      "kind": "regression",
+      "units": "%",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 100.0,
+        "integer": false
+      },
+      "interpretation": "Fracción ligada en porcentaje; ventana según exposición libre; no inferir eficacia.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#ppbr-plasma-protein-binding-rate-astrazeneca",
+      "dataset_size": 1614,
+      "metrics": {
+        "R^2": 0.5888679381304678,
+        "MAE": 6.851690451293895
+      },
+      "scale": "linear",
+      "training_observed_range": [
+        11.18,
+        99.95
+      ],
+      "quality_notes": [
+        "Observed training-label range from audited public merged table; not a physical or therapeutic threshold."
+      ]
+    },
+    {
+      "id": "VDss_Lombardo",
+      "name": "Volume of Distribution at Steady State",
+      "category": "Distribution",
+      "kind": "regression",
+      "units": "L/kg",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Volumen aparente en equilibrio; ventana según distribución objetivo.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#vdss-volumn-of-distribution-at-steady-state-lombardo-et-al",
+      "dataset_size": 1111,
+      "metrics": {
+        "R^2": -1.2107082831685434,
+        "MAE": 5.039386413798697
+      },
+      "scale": "linear",
+      "training_observed_range": [
+        0.01,
+        700
+      ],
+      "quality_notes": [
+        "Observed training-label range from audited public merged table; not a physical or therapeutic threshold.",
+        "Negative R² in source metadata; individual rank reliability remains unverified."
+      ]
+    },
+    {
+      "id": "Half_Life_Obach",
+      "name": "Half Life",
+      "category": "Excretion",
+      "kind": "regression",
+      "units": "hr",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Semivida; ventana según posología, acumulación y reversibilidad.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#half-life-obach-et-al",
+      "dataset_size": 665,
+      "metrics": {
+        "R^2": -2.385712736530985,
+        "MAE": 31.847395032315593
+      },
+      "scale": "linear",
+      "training_observed_range": [
+        0.065,
+        1200
+      ],
+      "quality_notes": [
+        "Observed training-label range from audited public merged table; not a physical or therapeutic threshold.",
+        "Negative R² in source metadata; individual rank reliability remains unverified."
+      ]
+    },
+    {
+      "id": "Clearance_Hepatocyte_AZ",
+      "name": "Drug Clearance (Hepatocyte)",
+      "category": "Excretion",
+      "kind": "regression",
+      "units": "uL/min/10^6 cells",
+      "species": "human & rat",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Clearance en hepatocitos; objetivo condicionado por exposición; no clearance sistémico.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#clearance-astrazeneca",
+      "dataset_size": 1020,
+      "metrics": {
+        "R^2": 0.2639755817093195,
+        "MAE": 32.72573699277887
+      },
+      "scale": "linear",
+      "training_observed_range": [
+        3,
+        150
+      ],
+      "quality_notes": [
+        "Observed training-label range from audited public merged table; not a physical or therapeutic threshold.",
+        "Mixed human and rat hepatocyte labels; species-specific inference unsupported.",
+        "Original assay labels are censored at 3 and 150; intrinsic in vitro clearance."
+      ]
+    },
+    {
+      "id": "Clearance_Microsome_AZ",
+      "name": "Drug Clearance (Microsome)",
+      "category": "Excretion",
+      "kind": "regression",
+      "units": "uL/min/mg",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Clearance microsomal; objetivo condicionado por exposición; matriz distinta.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#clearance-astrazeneca",
+      "dataset_size": 1102,
+      "metrics": {
+        "R^2": 0.276741790995323,
+        "MAE": 26.73759681256409
+      },
+      "scale": "linear",
+      "training_observed_range": [
+        3,
+        150
+      ],
+      "quality_notes": [
+        "Observed training-label range from audited public merged table; not a physical or therapeutic threshold.",
+        "Original assay labels are censored at 3 and 150; intrinsic in vitro clearance."
+      ]
+    },
+    {
+      "id": "CYP1A2_Veith",
+      "name": "CYP1A2 Inhibition",
+      "category": "Metabolism",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase inhibición CYP; señal potencial de DDI, depende de concentración e isoforma.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#cyp-p450-1a2-inhibition-veith-et-al",
+      "dataset_size": 12579,
+      "metrics": {
+        "AUPRC": 0.9352310814957951,
+        "AUROC": 0.9410729533100876
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "CYP2C19_Veith",
+      "name": "CYP2C19 Inhibition",
+      "category": "Metabolism",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase inhibición CYP; señal potencial de DDI, depende de concentración e isoforma.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#cyp-p450-2c19-inhibition-veith-et-al",
+      "dataset_size": 12665,
+      "metrics": {
+        "AUPRC": 0.875286685765493,
+        "AUROC": 0.9062325677287462
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "CYP2C9_Veith",
+      "name": "CYP2C9 Inhibition",
+      "category": "Metabolism",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase inhibición CYP; señal potencial de DDI, depende de concentración e isoforma.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#cyp-p450-2c9-inhibition-veith-et-al",
+      "dataset_size": 12092,
+      "metrics": {
+        "AUPRC": 0.8223621973733012,
+        "AUROC": 0.9076776897689186
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "CYP2D6_Veith",
+      "name": "CYP2D6 Inhibition",
+      "category": "Metabolism",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase inhibición CYP; señal potencial de DDI, depende de concentración e isoforma.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#cyp-p450-2d6-inhibition-veith-et-al",
+      "dataset_size": 13130,
+      "metrics": {
+        "AUPRC": 0.7255343259283761,
+        "AUROC": 0.8861374248891597
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "CYP3A4_Veith",
+      "name": "CYP3A4 Inhibition",
+      "category": "Metabolism",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase inhibición CYP; señal potencial de DDI, depende de concentración e isoforma.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#cyp-p450-3a4-inhibition-veith-et-al",
+      "dataset_size": 12328,
+      "metrics": {
+        "AUPRC": 0.8733639396410531,
+        "AUROC": 0.9116457077306306
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "CYP2C9_Substrate_CarbonMangels",
+      "name": "CYP2C9 Substrate",
+      "category": "Metabolism",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase sustrato CYP; posible vulnerabilidad a DDI y metabolismo; depende de exposición y rutas alternativas.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#cyp2c9-substrate-carbon-mangels-et-al",
+      "dataset_size": 666,
+      "metrics": {
+        "AUPRC": 0.3696343498175162,
+        "AUROC": 0.6278973930359049
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "CYP2D6_Substrate_CarbonMangels",
+      "name": "CYP2D6 Substrate",
+      "category": "Metabolism",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase sustrato CYP; posible vulnerabilidad a DDI y metabolismo; depende de exposición y rutas alternativas.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#cyp2d6-substrate-carbon-mangels-et-al",
+      "dataset_size": 664,
+      "metrics": {
+        "AUPRC": 0.6602305465449196,
+        "AUROC": 0.8200422282192378
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "CYP3A4_Substrate_CarbonMangels",
+      "name": "CYP3A4 Substrate",
+      "category": "Metabolism",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase sustrato CYP; posible vulnerabilidad a DDI y metabolismo; depende de exposición y rutas alternativas.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/adme/#cyp3a4-substrate-carbon-mangels-et-al",
+      "dataset_size": 667,
+      "metrics": {
+        "AUPRC": 0.7271589946144282,
+        "AUROC": 0.7048194823279468
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "hERG",
+      "name": "hERG Blocking",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase bloqueo; orientación de riesgo, verificar actividad y margen de exposición.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#herg-blockers",
+      "dataset_size": 648,
+      "metrics": {
+        "AUPRC": 0.9061997857102244,
+        "AUROC": 0.8387915076676851
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "ClinTox",
+      "name": "Clinical Toxicity",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase toxicidad clínica; verificar definición exacta de etiqueta y split; riesgo orientativo.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#clintox",
+      "dataset_size": 1459,
+      "metrics": {
+        "AUPRC": 0.6069354051558659,
+        "AUROC": 0.9275087330093084
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": [
+        "Exact dataset scale or label definition requires further verification before quantitative interpretation."
+      ]
+    },
+    {
+      "id": "AMES",
+      "name": "Mutagenicity",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "salmonella typhimurium",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase mutagenicidad bacteriana; señal de genotoxicidad para seguimiento.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#ames-mutagenicity",
+      "dataset_size": 7255,
+      "metrics": {
+        "AUPRC": 0.8957980386551526,
+        "AUROC": 0.8815869913780047
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "DILI",
+      "name": "Drug Induced Liver Injury",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase lesión hepática inducida por fármacos; señal predictiva.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#dili-drug-induced-liver-injury",
+      "dataset_size": 475,
+      "metrics": {
+        "AUPRC": 0.8777146999563998,
+        "AUROC": 0.8814562005384994
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "Carcinogens_Lagunin",
+      "name": "Carcinogenicity",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "rodent",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase carcinogenicidad en roedores; seguimiento, especialmente crónico.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#carcinogens",
+      "dataset_size": 278,
+      "metrics": {
+        "AUPRC": 0.608283704744014,
+        "AUROC": 0.7722614379084967
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "LD50_Zhu",
+      "name": "Acute Toxicity LD50",
+      "category": "Toxicity",
+      "kind": "regression",
+      "units": "log(1/(mol/kg))",
+      "species": "rat",
+      "physical_bounds": {
+        "minimum": null,
+        "maximum": null,
+        "integer": false
+      },
+      "interpretation": "Mayor log inverso implica menor dosis letal y mayor toxicidad aguda; confirmar base y unidad antes de invertir.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#acute-toxicity-ld50",
+      "dataset_size": 7342,
+      "metrics": {
+        "R^2": 0.5959243623284032,
+        "MAE": 0.4515061714343698
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": [
+        "Exact dataset scale or label definition requires further verification before quantitative interpretation."
+      ]
+    },
+    {
+      "id": "Skin_Reaction",
+      "name": "Skin Reaction",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "mouse",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase reacción cutánea; considerar vía y exposición.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#skin-reaction",
+      "dataset_size": 404,
+      "metrics": {
+        "AUPRC": 0.8730032877355487,
+        "AUROC": 0.7179946827366182
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "NR-AR",
+      "name": "Androgen Receptor (Full Length)",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de receptor nuclear; señal fuera de diana dependiente del contexto y mecanismo.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 7258,
+      "metrics": {
+        "AUPRC": 0.5151499066330999,
+        "AUROC": 0.7794796279772097
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "NR-AR-LBD",
+      "name": "Androgen Receptor (Ligand Binding Domain)",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de receptor nuclear; señal fuera de diana dependiente del contexto y mecanismo.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 6751,
+      "metrics": {
+        "AUPRC": 0.6721736896162589,
+        "AUROC": 0.8833775261961652
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "NR-AhR",
+      "name": "Aryl Hydrocarbon Receptor",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de receptor nuclear; señal fuera de diana dependiente del contexto y mecanismo.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 6542,
+      "metrics": {
+        "AUPRC": 0.6359797022426139,
+        "AUROC": 0.9043922118028404
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "NR-Aromatase",
+      "name": "Aromatase",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de receptor nuclear; señal fuera de diana dependiente del contexto y mecanismo.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 5815,
+      "metrics": {
+        "AUPRC": 0.4747761622876256,
+        "AUROC": 0.9055872473619092
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "NR-ER",
+      "name": "Estrogen Receptor (Full Length)",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de receptor nuclear; señal fuera de diana dependiente del contexto y mecanismo.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 6186,
+      "metrics": {
+        "AUPRC": 0.4583187668558939,
+        "AUROC": 0.7488198624538707
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "NR-ER-LBD",
+      "name": "Estrogen Receptor (Ligand Binding Domain)",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de receptor nuclear; señal fuera de diana dependiente del contexto y mecanismo.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 6948,
+      "metrics": {
+        "AUPRC": 0.4838179820849542,
+        "AUROC": 0.826487896094781
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "NR-PPAR-gamma",
+      "name": "Peroxisome Proliferator-Activated Receptor Gamma",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de receptor nuclear; señal fuera de diana dependiente del contexto y mecanismo.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 6443,
+      "metrics": {
+        "AUPRC": 0.4390021749117615,
+        "AUROC": 0.9163781570174218
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "SR-ARE",
+      "name": "Nuclear Factor (Erythroid-Derived 2)-Like 2/Antioxidant Responsive Element",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de respuesta al estrés; señal mecanística, requiere confirmación.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 5825,
+      "metrics": {
+        "AUPRC": 0.519545643846884,
+        "AUROC": 0.8377680366814685
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "SR-ATAD5",
+      "name": "ATPase Family AAA Domain-Containing Protein 5 (ATAD5)",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de respuesta al estrés; señal mecanística, requiere confirmación.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 7065,
+      "metrics": {
+        "AUPRC": 0.3116413438983285,
+        "AUROC": 0.8790823594219473
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "SR-HSE",
+      "name": "Heat Shock Factor Response Element",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de respuesta al estrés; señal mecanística, requiere confirmación.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 6460,
+      "metrics": {
+        "AUPRC": 0.4274974106278428,
+        "AUROC": 0.8426772634912544
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "SR-MMP",
+      "name": "Mitochondrial Membrane Potential",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de respuesta al estrés; señal mecanística, requiere confirmación.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 5804,
+      "metrics": {
+        "AUPRC": 0.6983247428958566,
+        "AUROC": 0.92474050186623
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    },
+    {
+      "id": "SR-p53",
+      "name": "Tumor Protein p53",
+      "category": "Toxicity",
+      "kind": "classification",
+      "units": "-",
+      "species": "human",
+      "physical_bounds": {
+        "minimum": 0.0,
+        "maximum": 1.0,
+        "integer": false
+      },
+      "interpretation": "Clase actividad en ensayo Tox21 de respuesta al estrés; señal mecanística, requiere confirmación.",
+      "source_url": "https://tdcommons.ai/single_pred_tasks/tox/#tox21",
+      "dataset_size": 6767,
+      "metrics": {
+        "AUPRC": 0.4411030404695476,
+        "AUROC": 0.880314338237026
+      },
+      "scale": "as_reported",
+      "training_observed_range": null,
+      "quality_notes": []
+    }
+  ]
+}
